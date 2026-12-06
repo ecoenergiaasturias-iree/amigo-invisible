@@ -51,6 +51,14 @@ header.top small{display:block;opacity:.75;font:500 13px Inter,sans-serif}
 .choice span{color:var(--mut);font-size:14px}
 .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font:800 22px Sora,sans-serif;color:#fff}
 </style>
+<style>
+.ad{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;margin-top:22px;padding:16px;border-radius:18px;background:var(--pine);color:#fff;text-decoration:none;position:relative}
+.ad small{position:absolute;top:8px;right:12px;font-size:11px;opacity:.7}
+.ad b{font:700 17px Sora,sans-serif;display:block;margin-bottom:2px}
+.ad span{font-size:14px;opacity:.9}
+.ad em{font-style:normal;display:inline-block;margin-top:8px;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px}
+.ad svg{width:64px;height:64px}
+</style>
 <main class="wrap">
 <section class="view home" id="v-inicio">
 <h2>¿Quién le regala a quién?</h2>
@@ -60,6 +68,9 @@ header.top small{display:block;opacity:.75;font:500 13px Inter,sans-serif}
 <a class="choice" href="#lista"><div class="ico" style="background:var(--pine)">2</div><div><b>Escribir mi lista de deseos</b><span>Con fotos, descripción y enlace a la tienda</span></div></a>
 <a class="choice" href="#codigo"><div class="ico" style="background:var(--wa)">3</div><div><b>Ver a quién me ha tocado</b><span>Pega el código que te llegó por WhatsApp</span></div></a>
 </div>
+<a class="ad" href="https://ecoenergiashop.com/?utm_source=amigo-invisible&amp;utm_medium=app&amp;utm_campaign=inicio" target="_blank" rel="noopener"><small>Publicidad</small>
+<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffffff22"/><path d="M32 12c-8 9-14 16-14 24a14 14 0 0 0 28 0c0-8-6-15-14-24z" fill="#ef5b62"/><path d="M32 30c-3 4-6 7-6 10a6 6 0 0 0 12 0c0-3-3-6-6-10z" fill="#ffd166"/></svg>
+<div><b>¿Buscas regalo? Mira en ecoenergiashop.com</b><span>Iluminación, climatización y mucho más para la casa, con envío a domicilio.</span><br><em>Ver la tienda →</em></div></a>
 </section>
 
 <style>
@@ -148,6 +159,9 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:8px;mi
 <svg viewBox="0 0 400 300"><rect x="10" y="40" width="380" height="250" rx="16" fill="#0f3d2e"/><path d="M10 290 L200 150 L390 290Z" fill="#164c3a"/><g class="flap"><path d="M26 40 L374 40 Q390 40 390 56 L200 190 L10 56 Q10 40 26 40Z" fill="#1d5c47"/></g><circle cx="200" cy="170" r="26" fill="#d9363e"/><path d="M190 170h20M200 160v20" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
 </div>
 <div class="tag" id="tag"></div>
+<div id="adCod" hidden><a class="ad" href="https://ecoenergiashop.com/?utm_source=amigo-invisible&amp;utm_medium=app&amp;utm_campaign=sobre" target="_blank" rel="noopener"><small>Publicidad</small>
+<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffffff22"/><path d="M32 12c-8 9-14 16-14 24a14 14 0 0 0 28 0c0-8-6-15-14-24z" fill="#ef5b62"/><path d="M32 30c-3 4-6 7-6 10a6 6 0 0 0 12 0c0-3-3-6-6-10z" fill="#ffd166"/></svg>
+<div><b>Ideas para tu amigo invisible</b><span>Encuentra el regalo en ecoenergiashop.com y recíbelo en casa.</span><br><em>Buscar regalo →</em></div></a></div>
 </section>
 
 <style>
@@ -170,6 +184,9 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:8px;mi
 <div class="actions"><a class="btn btn-wa" id="wSend" target="_blank" rel="noopener" aria-disabled="true">Enviar por WhatsApp</a><button class="btn-ghost" id="wCopy">Copiar mensaje</button></div>
 <p class="muted" id="wHint">Al tocar «Enviar», WhatsApp te deja elegir el chat de quien organiza.</p>
 <div class="preview" id="wPrev" hidden></div>
+<a class="ad" href="https://ecoenergiashop.com/?utm_source=amigo-invisible&amp;utm_medium=app&amp;utm_campaign=lista" target="_blank" rel="noopener"><small>Publicidad</small>
+<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffffff22"/><path d="M32 12c-8 9-14 16-14 24a14 14 0 0 0 28 0c0-8-6-15-14-24z" fill="#ef5b62"/><path d="M32 30c-3 4-6 7-6 10a6 6 0 0 0 12 0c0-3-3-6-6-10z" fill="#ffd166"/></svg>
+<div><b>¿Te falta inspiración?</b><span>Echa un vistazo a ecoenergiashop.com y copia el enlace de lo que te guste.</span><br><em>Ver ideas →</em></div></a>
 </section>
 </main>
 
@@ -384,6 +401,7 @@ $("#abrir").onclick = () => {
         <div>${x.d?`<p>${esc(x.d)}</p>`:""}${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">Ver en la tienda ↗</a>`:""}</div></div>`).join("")}`
       : `<p class="muted">Todavía no ha hecho su lista. Si la hace, te llegará un mensaje nuevo.</p>`}`;
   requestAnimationFrame(() => { $("#env").classList.add("open"); $("#tag").classList.add("on"); });
+  $("#adCod").hidden = false;
 };
 
 /* ---------- mi lista ---------- */
