@@ -131,6 +131,13 @@ ol.steps li{margin:3px 0}
 .pedit{border-top:1px solid var(--line);padding:12px 0}
 .pedit:first-child{border-top:0}
 .cbar{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}
+.pop{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:60;padding:20px}
+.popbox{background:var(--card);border-radius:22px;padding:22px;max-width:380px;width:100%;position:relative;text-align:center}
+.popbox h3{font-size:22px;margin:10px 0 6px}.popbox p{margin:0 0 16px;color:var(--mut)}
+.popsvg{width:84px;height:84px;margin:12px auto 0;background:var(--pine);border-radius:20px;padding:10px}.popsvg svg{width:100%;height:100%}
+.popx{position:absolute;top:10px;right:10px;min-height:40px;width:40px;padding:0;background:transparent;color:var(--mut);border:1.5px solid var(--line);border-radius:50%}
+footer.foot{background:var(--pine);color:#d8e3e0;padding:22px 0 100px;font-size:14px;text-align:center}
+footer.foot a{color:#fff;font-weight:700}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--pine);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;transition:all .25s;z-index:50;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .empty{text-align:center;padding:30px 10px;color:var(--mut)}
@@ -194,6 +201,8 @@ ol.steps li{margin:3px 0}
 <section class="view" id="v-gasto"><div id="eBody"></div></section>
 
 </main>
+<footer class="foot"><div class="wrap">Cuentas claras es una app gratis de <a href="https://www.ecoenergiaasturias.com/?utm_source=cuentas-claras&amp;utm_medium=app&amp;utm_campaign=pie" target="_blank" rel="noopener">Ecoenergía Asturias</a><br>Aerotermia, placas solares, ventilación y reformas energéticas<br>Tienda online: <a href="https://ecoenergiashop.com/?utm_source=cuentas-claras&amp;utm_medium=app&amp;utm_campaign=pie" target="_blank" rel="noopener">ecoenergiashop.com</a></div></footer>
+<div class="pop" id="pop" hidden></div>
 <a class="btn btn-main fab" id="fab" href="#" hidden>+ Añadir gasto</a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -313,9 +322,31 @@ function merge(a, b) {
 /* ---------- utilidades de interfaz ---------- */
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2600); }
 async function copy(text, okMsg) { try { await navigator.clipboard.writeText(text); toast(okMsg || "Copiado ✓"); } catch(e) { prompt("Copia esto:", text); } }
-const AD = src => `<a class="ad" href="https://ecoenergiashop.com/?utm_source=cuentas-claras&amp;utm_medium=app&amp;utm_campaign=${src}" target="_blank" rel="noopener"><small>Publicidad</small>
-<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffffff22"/><path d="M32 12c-8 9-14 16-14 24a14 14 0 0 0 28 0c0-8-6-15-14-24z" fill="#5fd0bb"/><path d="M32 30c-3 4-6 7-6 10a6 6 0 0 0 12 0c0-3-3-6-6-10z" fill="#ffd166"/></svg>
-<div><b>Ahorra en casa con ecoenergiashop.com</b><span>Iluminación, climatización y material para el hogar, con envío a domicilio.</span><br><em>Ver la tienda →</em></div></a>`;
+const SHOP_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffffff22"/><path d="M32 12c-8 9-14 16-14 24a14 14 0 0 0 28 0c0-8-6-15-14-24z" fill="#5fd0bb"/><path d="M32 30c-3 4-6 7-6 10a6 6 0 0 0 12 0c0-3-3-6-6-10z" fill="#ffd166"/></svg>`;
+const HOUSE_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffffff22"/><path d="M14 32 32 16l18 16v18H14z" fill="#5fd0bb"/><rect x="18" y="22" width="12" height="7" rx="1" fill="#ffd166" transform="rotate(-42 24 25)"/><rect x="28" y="36" width="8" height="14" fill="#334341"/></svg>`;
+const ADS = {
+  shop: c => ({href:`https://ecoenergiashop.com/?utm_source=cuentas-claras&utm_medium=app&utm_campaign=${c}`, svg:SHOP_SVG, t:"Ahorra en casa con ecoenergiashop.com", d:"Iluminación, climatización, calefacción y material para el hogar, con envío a domicilio.", cta:"Ver la tienda →"}),
+  web: c => ({href:`https://www.ecoenergiaasturias.com/?utm_source=cuentas-claras&utm_medium=app&utm_campaign=${c}`, svg:HOUSE_SVG, t:"¿Pagáis mucho de luz o calefacción?", d:"Ecoenergía Asturias: aerotermia, placas solares, ventilación y reformas energéticas. Presupuesto sin compromiso.", cta:"Pedir presupuesto →"})
+};
+let adTurn = 0;
+const AD = (c, which) => { const k = which || (adTurn++ % 2 ? "web" : "shop"); const a = ADS[k](c);
+  return `<a class="ad" href="${esc(a.href)}" target="_blank" rel="noopener"><small>Publicidad</small>${a.svg}<div><b>${a.t}</b><span>${a.d}</span><br><em>${a.cta}</em></div></a>`; };
+let popTurn = 0;
+function popAd(c) {
+  let last = 0; try { last = +localStorage.getItem(KEY+"-pop") || 0; } catch(e) {}
+  if (now() - last < 90000) return;
+  try { localStorage.setItem(KEY+"-pop", String(now())); } catch(e) {}
+  const a = ADS[popTurn++ % 2 ? "shop" : "web"](c);
+  const el = $("#pop");
+  el.innerHTML = `<div class="popbox" role="dialog" aria-modal="true" aria-label="Publicidad"><button class="popx" id="popX" aria-label="Cerrar">✕</button><small class="muted" style="display:block;padding:0 40px">Publicidad · esta app es gratis gracias a</small>
+    <div class="popsvg">${a.svg}</div><h3>${a.t}</h3><p>${a.d}</p>
+    <a class="btn btn-main" href="${esc(a.href)}" target="_blank" rel="noopener" style="width:100%">${a.cta}</a>
+    <button class="btn-ghost" id="popNo" style="width:100%;margin-top:8px">Seguir con las cuentas</button></div>`;
+  el.hidden = false;
+  const close = () => { el.hidden = true; el.innerHTML = ""; };
+  $("#popX").onclick = close; $("#popNo").onclick = close; el.onclick = e => { if (e.target === el) close(); };
+}
+let saves = 0;
 
 /* ---------- navegación ---------- */
 let TAB = "gastos";
@@ -342,7 +373,7 @@ function renderInicio() {
     const st = b === null ? "" : b > 0 ? `<span class="pos">te deben ${eur(b)}</span>` : b < 0 ? `<span class="neg">debes ${eur(-b)}</span>` : `<span class="muted">estás en paz</span>`;
     return `<a class="gitem" href="#grupo/${esc(G.id)}"><div class="ico">💸</div><div><b>${esc(G.n)}</b><span class="muted">${people(G).length} personas · ${eur(totalG(G))}</span></div><div style="text-align:right;font-size:14px;font-weight:600">${st}${DB.pend[G.id] ? `<br><span class="muted">sin enviar</span>` : ""}</div></a>`;
   }).join("") : `<div class="empty"><div>🧾</div>Aún no tienes grupos. Crea uno o abre el enlace que te pasaron por WhatsApp.</div>`;
-  $("#ad1").innerHTML = AD("inicio");
+  $("#ad1").innerHTML = AD("inicio","shop") + AD("inicio","web");
 }
 
 /* ---------- nuevo grupo ---------- */
@@ -391,6 +422,7 @@ async function importar(code) {
   DB.seen[G.id] = now(); save();
   TAB = "gastos"; history.replaceState(null, "", "#grupo/" + G.id); route();
   setTimeout(() => toast(msg), 200);
+  setTimeout(() => popAd("al-abrir"), 1800);
 }
 
 /* ---------- grupo ---------- */
@@ -420,7 +452,7 @@ async function renderGrupo(id) {
   const tabs = [["gastos","Gastos"],["saldos","Saldos"],["pagar","Pagar 💸"],["resumen","Resumen"],["ajustes","Ajustes"]];
   html += `<div class="tabs" role="tablist">${tabs.map(([k,t]) => `<button role="tab" data-tab="${k}" aria-selected="${TAB===k}">${t}</button>`).join("")}</div><div id="tabBody">`;
   html += TAB === "saldos" ? tabSaldos(G, b) : TAB === "pagar" ? tabPagar(G, b, me) : TAB === "resumen" ? tabResumen(G, me) : TAB === "ajustes" ? tabAjustes(G) : tabGastos(G, me);
-  html += `</div>` + AD("grupo");
+  html += `</div>` + AD("grupo-" + TAB);
   $("#gBody").innerHTML = html;
   $("#fab").href = "#gasto/" + id; $("#fab").hidden = !(TAB === "gastos" || TAB === "saldos");
 
@@ -431,7 +463,7 @@ async function renderGrupo(id) {
 }
 async function shareText(G) {
   const n = gastosReales(G).length;
-  return `💸 Cuentas de «${G.n}»\nGastos: ${eur(totalG(G))} (${n} ${n===1?"gasto":"gastos"})\n\nToca el enlace para ver quién debe a quién y apuntar gastos. Es gratis y sin registrarse:\n${await linkOf(G)}`;
+  return `💸 Cuentas de «${G.n}»\nGastos: ${eur(totalG(G))} (${n} ${n===1?"gasto":"gastos"})\n\nToca el enlace para ver quién debe a quién y apuntar gastos. Es gratis y sin registrarse:\n${await linkOf(G)}\n\n— App gratis de Ecoenergía Asturias · ecoenergiaasturias.com · Tienda: ecoenergiashop.com`;
 }
 function markSent() { if (!CUR) return; DB.pend[CUR.id] = false; save(); const s = $("#share"); if (s) { s.style.background = "var(--card)"; s.style.borderColor = "var(--line)"; s.querySelector("p").textContent = "Enviado ✓ Cada vez que apuntes algo, vuelve a mandar el enlace."; } }
 
@@ -453,7 +485,7 @@ $("#gBody").addEventListener("click", async e => {
     const [to, c] = t.dataset.paid.split(":"); const me = DB.me[G.id];
     if (!confirm(`¿Apuntar que has pagado ${eur(+c)} a ${P(G,to).n}?`)) return;
     G.e.push({i:uid(), t:"Pago a " + P(G,to).n, a:+c, by:me, w:[to], d:today(), c:"ot", k:"r", u:now()}); touch(G);
-    renderGrupo(G.id); toast("Apuntado ✓ Ahora envía el enlace al grupo"); return;
+    renderGrupo(G.id); toast("Apuntado ✓ Ahora envía el enlace al grupo"); setTimeout(() => popAd("tras-pago"), 1500); return;
   }
   if (t.dataset.got) {
     const [from, c] = t.dataset.got.split(":"); const me = DB.me[G.id];
@@ -533,12 +565,12 @@ async function fillPayLinks(G, me) {
   const link = await linkOf(G); const yo = P(G, me);
   document.querySelectorAll("[data-wa-ask]").forEach(a => {
     const [id, c] = a.dataset.waAsk.split(":"); const p = P(G, id);
-    const txt = `Hola ${p.n} 👋 De las cuentas de «${G.n}» te toca pagarme ${eur(+c)}.` + (tel9(yo.t) ? `\nBizum a mi móvil: ${telFmt(yo.t)}` : "") + (cleanIban(yo.b) ? `\nO transferencia: ${ibanFmt(yo.b)}` : "") + `\n\nAquí están las cuentas:\n${link}`;
+    const txt = `Hola ${p.n} 👋 De las cuentas de «${G.n}» te toca pagarme ${eur(+c)}.` + (tel9(yo.t) ? `\nBizum a mi móvil: ${telFmt(yo.t)}` : "") + (cleanIban(yo.b) ? `\nO transferencia: ${ibanFmt(yo.b)}` : "") + `\n\nAquí están las cuentas:\n${link}\n\n(App gratis de Ecoenergía Asturias · ecoenergiaasturias.com)`;
     a.href = wa(normTel(p.t), txt); a.setAttribute("aria-disabled","false");
   });
   document.querySelectorAll("[data-wa-paid]").forEach(a => {
     const [id, c] = a.dataset.waPaid.split(":"); const p = P(G, id);
-    a.href = wa(normTel(p.t), `Hola ${p.n} 👋 Te acabo de hacer un Bizum de ${eur(+c)} por las cuentas de «${G.n}». ¡Cuentas claras! ✅`); a.setAttribute("aria-disabled","false");
+    a.href = wa(normTel(p.t), `Hola ${p.n} 👋 Te acabo de hacer un Bizum de ${eur(+c)} por las cuentas de «${G.n}». ¡Cuentas claras! ✅\n\n(Hecho con Cuentas claras, app gratis de Ecoenergía Asturias)`); a.setAttribute("aria-disabled","false");
   });
 }
 function tabResumen(G, me) {
@@ -592,7 +624,7 @@ function renderGasto(gid, eid) {
   <div id="fMsg"></div>
   <div class="actions"><button class="btn-main" id="fSave" style="flex:1">${old ? "Guardar cambios" : "Añadir gasto"}</button></div>
   ${old ? `<div class="actions"><button class="btn-ghost" id="fDel" style="color:var(--neg)">Borrar ${isR ? "pago" : "gasto"}</button></div>` : ""}
-  </div>`;
+  </div>` + AD("gasto");
   if (!isR) renderSplit(G, ps);
   if (!old) setTimeout(() => $("#fT") && $("#fT").focus(), 50);
 }
@@ -649,7 +681,7 @@ $("#eBody").addEventListener("click", e => {
     if (!o.t && o.k !== "r") o.t = CATS[o.c][1];
     const k = G.e.findIndex(x => x.i === o.i); if (k >= 0) G.e[k] = o; else G.e.push(o);
     touch(G); const gid = F.gid; F = null; TAB = "gastos"; location.hash = "#grupo/" + gid;
-    setTimeout(() => toast(k >= 0 ? "Guardado ✓" : "Gasto apuntado ✓"), 200);
+    setTimeout(() => { toast(k >= 0 ? "Guardado ✓" : "Gasto apuntado ✓"); if (++saves % 3 === 0) popAd("tras-gasto"); }, 200);
   }
 });
 document.addEventListener("click", e => { const a = e.target.closest("#fab"); if (a) F = null; });
