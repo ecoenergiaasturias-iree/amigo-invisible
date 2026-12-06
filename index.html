@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo invisible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálida, familiar, clara; nada de tecnicismos
+   IDEA: un sobre sellado con una etiqueta de regalo dentro
+   PICTURE: el sobre que se abre al pegar el código; en organizar, la lista viva de la familia
+   COLOUR and TYPE: verde abeto dominante, papel blanco, acento rojo lacre; Sora + Inter
+   LAYOUT: una columna tranquila, pasos numerados, botones grandes de WhatsApp */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0b1f18);--card:light-dark(#fff,#123328);--ink:light-dark(#14231d,#eef3ef);--mut:light-dark(#5b6b63,#9fb5aa);--pine:#0f3d2e;--red:#d9363e;--wa:#1faa59;--line:light-dark(#e1ddd2,#24493b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+button,.btn{font:600 16px/1 Inter,sans-serif;min-height:48px;padding:0 20px;border-radius:14px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn-main{background:var(--red);color:#fff}.btn-wa{background:var(--wa);color:#fff}.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn[aria-disabled=true],button:disabled{opacity:.45;pointer-events:none}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,textarea,select{font:16px Inter,sans-serif;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+textarea{resize:vertical;min-height:80px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.view{display:none}.view.on{display:block}
+.muted{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--pine);color:#fff;padding:22px 0 26px}
+header.top a{color:#fff;text-decoration:none;display:flex;align-items:center;gap:12px}
+header.top h1{font-size:22px}
+header.top small{display:block;opacity:.75;font:500 13px Inter,sans-serif}
+</style>
+<header class="top"><div class="wrap"><a href="#inicio">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="14" width="32" height="22" rx="4" fill="#d9363e"/><rect x="2" y="10" width="36" height="8" rx="3" fill="#ef5b62"/><rect x="18" y="10" width="4" height="26" fill="#fff"/><path d="M20 10c-6-8-12-3-8 0M20 10c6-8 12-3 8 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+<span><h1>Amigo invisible</h1><small>Sorteo familiar por WhatsApp</small></span></a></div></header>
+
+<style>
+.home{padding:28px 0 40px}
+.home h2{font-size:clamp(30px,7vw,44px);margin-bottom:10px}
+.choices{display:grid;gap:14px;margin-top:24px}
+.choice{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;text-decoration:none;color:var(--ink)}
+.choice b{font:700 18px Sora,sans-serif;display:block}
+.choice span{color:var(--mut);font-size:14px}
+.ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font:800 22px Sora,sans-serif;color:#fff}
+</style>
+<main class="wrap">
+<section class="view home" id="v-inicio">
+<h2>¿Quién le regala a quién?</h2>
+<p class="muted">Apuntad a la familia con su móvil, haced el sorteo y a cada uno le llega su resultado por WhatsApp. Nadie sabe a quién le ha tocado a los demás, ni siquiera quien organiza.</p>
+<div class="choices">
+<a class="choice" href="#organizar"><div class="ico" style="background:var(--red)">1</div><div><b>Organizar un sorteo</b><span>Apunta a la familia, sortea y envía los resultados</span></div></a>
+<a class="choice" href="#lista"><div class="ico" style="background:var(--pine)">2</div><div><b>Escribir mi lista de deseos</b><span>Con fotos, descripción y enlace a la tienda</span></div></a>
+<a class="choice" href="#codigo"><div class="ico" style="background:var(--wa)">3</div><div><b>Ver a quién me ha tocado</b><span>Pega el código que te llegó por WhatsApp</span></div></a>
+</div>
+</section>
+
+<style>
+.org{padding:24px 0 48px}
+.step{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}
+.step h3{font-size:19px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.num{width:30px;height:30px;border-radius:50%;background:var(--pine);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.g2 .full{grid-column:1/-1}
+.person{border-top:1px solid var(--line);padding:14px 0}
+.person:first-child{border-top:0}
+.prow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 48px;gap:8px}
+.x{background:transparent;color:var(--mut);border:1.5px solid var(--line);padding:0;min-width:48px}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:8px;min-height:32px;display:flex;align-items:center}
+.sendrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.sendrow:first-child{border-top:0}
+.sendrow .btns{display:flex;gap:8px;flex-wrap:wrap}
+.ok{color:var(--wa);font-weight:600}
+.msg{padding:12px 14px;border-radius:12px;margin-top:12px;font-size:14px;background:light-dark(#fdeced,#3a1517);color:light-dark(#8a1c22,#ffb4b8)}
+.msg.good{background:light-dark(#e6f6ec,#123a24);color:light-dark(#11612f,#9ee6b8)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{display:flex;align-items:center;gap:6px;font-size:13px;background:var(--bg);border-radius:10px;padding:4px 8px}
+.chip img{width:28px;height:28px;border-radius:6px;object-fit:cover}
+@media(max-width:600px){.g2{grid-template-columns:1fr}.prow{grid-template-columns:minmax(0,1fr) 48px}}
+</style>
+<section class="view org" id="v-organizar">
+<h2 style="font-size:clamp(28px,6vw,40px)">Organizar el sorteo</h2>
+<p class="muted">Todo se guarda en este móvil. Hazlo siempre desde el mismo teléfono.</p>
+
+<div class="step"><h3><span class="num">1</span>Datos del sorteo</h3>
+<div class="g2">
+<div class="full"><label for="grupo">Nombre del sorteo</label><input id="grupo" placeholder="Navidad familia 2026"></div>
+<div><label for="pmin">Precio mínimo (€) <span class="muted">opcional</span></label><input id="pmin" type="number" inputmode="decimal" min="0" placeholder="Sin mínimo"></div>
+<div><label for="pmax">Precio máximo (€)</label><input id="pmax" type="number" inputmode="decimal" min="0" placeholder="30"></div>
+<div class="full"><label for="fecha">Día de los regalos</label><input id="fecha" type="date"></div>
+</div>
+<div id="precioMsg"></div></div>
+
+<div class="step"><h3><span class="num">2</span>La familia</h3>
+<p class="muted">Nombre y móvil de cada uno (también el tuyo si juegas). Si una pareja no debe tocarse entre sí, márcalo en «No le puede tocar».</p>
+<div id="people"></div>
+<div class="actions"><button class="btn-ghost" id="add">+ Añadir persona</button></div>
+</div>
+
+<div class="step"><h3><span class="num">3</span>Listas de deseos <span class="muted" style="font-weight:500">(opcional)</span></h3>
+<p class="muted">Pide a cada uno su lista: les llega un enlace para hacerla con fotos, descripción y enlace, y te la devuelven por WhatsApp. Copia su mensaje y pégalo aquí.</p>
+<div id="invites"></div>
+<label for="pega">Pegar el mensaje de una lista</label>
+<textarea id="pega" placeholder="Pega aquí el mensaje entero que te mandaron"></textarea>
+<div class="actions"><button class="btn-main" id="pegaBtn">Guardar lista</button></div>
+<div id="pegaMsg"></div>
+</div>
+
+<div class="step"><h3><span class="num">4</span>Sorteo y envío</h3>
+<div id="drawArea"></div>
+</div>
+</section>
+
+<style>
+.code{padding:24px 0 48px}
+.env{position:relative;margin:26px auto 0;max-width:420px;aspect-ratio:4/3}
+.env svg{width:100%;height:100%;display:block}
+.flap{transform-origin:50% 13%;transition:transform .7s ease}
+.env.open .flap{transform:scaleY(-1)}
+.tag{background:var(--card);border:2px dashed var(--red);border-radius:20px;padding:24px;margin-top:-30px;position:relative;opacity:0;transform:translateY(30px);transition:all .6s ease .4s}
+.tag:empty{display:none}
+.tag.on{opacity:1;transform:none}
+.big{font:800 clamp(36px,10vw,56px)/1.05 Sora,sans-serif;color:var(--red);margin:6px 0 14px;overflow-wrap:anywhere}
+.meta{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 16px;font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink);white-space:nowrap}
+.wish{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.wish.nophoto{grid-template-columns:minmax(0,1fr)}
+.wish img{width:88px;height:88px;border-radius:12px;object-fit:cover;background:var(--bg)}
+.wish p{margin:0 0 6px;overflow-wrap:anywhere}
+.wish a{color:var(--red);font-weight:600;font-size:14px;overflow-wrap:anywhere}
+</style>
+<section class="view code" id="v-codigo">
+<h2 style="font-size:clamp(28px,6vw,40px)">Ver a quién me ha tocado</h2>
+<p class="muted">Mantén pulsado el mensaje de WhatsApp, cópialo entero y pégalo aquí.</p>
+<label for="cod">Tu código</label>
+<textarea id="cod" placeholder="AIR-..." style="min-height:80px"></textarea>
+<div class="actions"><button class="btn-main" id="abrir">Abrir mi sobre</button></div>
+<div id="codMsg"></div>
+<div class="env" id="env" aria-hidden="true">
+<svg viewBox="0 0 400 300"><rect x="10" y="40" width="380" height="250" rx="16" fill="#0f3d2e"/><path d="M10 290 L200 150 L390 290Z" fill="#164c3a"/><g class="flap"><path d="M26 40 L374 40 Q390 40 390 56 L200 190 L10 56 Q10 40 26 40Z" fill="#1d5c47"/></g><circle cx="200" cy="170" r="26" fill="#d9363e"/><path d="M190 170h20M200 160v20" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+</div>
+<div class="tag" id="tag"></div>
+</section>
+
+<style>
+.wl{padding:24px 0 48px}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.item-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item-h b{font:700 16px Sora,sans-serif}
+.photo{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.photo img{width:72px;height:72px;border-radius:12px;object-fit:cover}
+.photo input{display:none}
+.photo label{margin:0;font-weight:600}
+.preview{white-space:pre-wrap;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;font-size:14px;margin-top:14px;max-height:220px;overflow:auto;overflow-wrap:anywhere}
+</style>
+<section class="view wl" id="v-lista">
+<h2 style="font-size:clamp(28px,6vw,40px)">Mi lista de deseos</h2>
+<p class="muted">Pon tu nombre tal cual te apuntaron y añade lo que te gustaría: una foto, qué es y, si quieres, el enlace de la tienda. Luego envíasela a quien organiza.</p>
+<label for="wName">Tu nombre</label><input id="wName" placeholder="Ana">
+<div id="items"></div>
+<div class="actions"><button class="btn-ghost" id="addItem">+ Añadir otro deseo</button></div>
+<div class="actions"><a class="btn btn-wa" id="wSend" target="_blank" rel="noopener" aria-disabled="true">Enviar por WhatsApp</a><button class="btn-ghost" id="wCopy">Copiar mensaje</button></div>
+<p class="muted" id="wHint">Al tocar «Enviar», WhatsApp te deja elegir el chat de quien organiza.</p>
+<div class="preview" id="wPrev" hidden></div>
+</section>
+</main>
+
+<style>
+footer{padding:28px 0 40px;text-align:center;color:var(--mut);font-size:13px}
+</style>
+<footer><div class="wrap">Sin cuentas ni registros. Los resultados viajan cifrados dentro de cada código.</div></footer>
+
+<script>
+{
+const APP_URL = (location.protocol === "https:" && !/claude/i.test(location.hostname)) ? location.href.split("#")[0] : "https://claude.ai/artifact/6sY4yBaZ2rc7vSP4gbZTAm";
+const KEY = "ai-familia-v2";
+const K = [114,101,103,97,108,111,33,55];
+const WA_MAX = 7000;
+const MAX_ITEMS = 6;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").trim().toLowerCase();
+const uid = () => Math.random().toString(36).slice(2,9);
+const appLink = v => (APP_URL.startsWith("https://") ? APP_URL : "") + "#" + v;
+const safeUrl = u => /^https:\/\/\S+$/i.test(String(u||"").trim()) ? String(u).trim() : "";
+const safeImg = s => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(s||"")) ? s : "";
+const euro = n => (n === "" || n == null || isNaN(n)) ? "" : (Math.round(Number(n)*100)/100).toLocaleString("es-ES") + " €";
+
+let S = {grupo:"",pmin:"",pmax:"",fecha:"",personas:[],sorteo:null,enviados:{}};
+try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch(e) {}
+const blank = () => ({id:uid(),nombre:"",tel:"",excl:"",items:[],manual:""});
+if (!S.personas.length) S.personas = [blank(), blank(), blank()];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+function enc(prefix, obj) {
+  const b = new TextEncoder().encode(JSON.stringify(obj));
+  let s = ""; for (let i=0;i<b.length;i++) s += String.fromCharCode(b[i] ^ K[i % K.length]);
+  return prefix + btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function dec(code) {
+  try {
+    const m = String(code).match(/AI([LR])-([A-Za-z0-9_-]+)/); if (!m) return null;
+    let b = m[2].replace(/-/g,"+").replace(/_/g,"/"); while (b.length % 4) b += "=";
+    const raw = atob(b); const u = new Uint8Array(raw.length);
+    for (let i=0;i<raw.length;i++) u[i] = raw.charCodeAt(i) ^ K[i % K.length];
+    return JSON.parse(new TextDecoder().decode(u));
+  } catch(e) { return null; }
+}
+const cleanItems = arr => (Array.isArray(arr) ? arr : []).slice(0, MAX_ITEMS).map(x => ({d:String(x.d||"").slice(0,400), u:safeUrl(x.u), p:safeImg(x.p)})).filter(x => x.d || x.u || x.p);
+function normTel(t) {
+  let d = String(t||"").replace(/\D/g,"");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.length === 9 && /^[6789]/.test(d)) d = "34" + d;
+  return d.length >= 10 ? d : "";
+}
+const wa = (tel, text) => "https://wa.me/" + (tel||"") + "?text=" + encodeURIComponent(text);
+const fmtFecha = f => { const p = String(f||"").split("-"); return p.length===3 ? `${p[2]}/${p[1]}/${p[0]}` : ""; };
+function precioTxt(min, max) {
+  const a = euro(min), b = euro(max);
+  if (a && b) return `entre ${a} y ${b}`; if (b) return `máximo ${b}`; if (a) return `mínimo ${a}`; return "";
+}
+const detalles = () => [precioTxt(S.pmin,S.pmax), S.fecha && `el ${fmtFecha(S.fecha)}`].filter(Boolean).join(", ");
+const listos = () => S.personas.filter(p => p.nombre.trim());
+const byId = id => S.personas.find(p => p.id === id);
+const wishesOf = p => [...(p.items||[]), ...String(p.manual||"").split("\n").map(s => s.trim()).filter(Boolean).map(d => ({d}))];
+
+/* copia con respaldo cuando el mensaje es muy largo para el botón de WhatsApp */
+const TEXTS = {};
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const old = b.textContent;
+  try { await navigator.clipboard.writeText(TEXTS[b.dataset.copy]); b.textContent = "Copiado ✓"; } catch(err) { b.textContent = "No se pudo copiar"; }
+  setTimeout(() => b.textContent = old, 2200);
+});
+function sendBtns(key, tel, text, label) {
+  TEXTS[key] = text; const url = wa(tel, text);
+  const long = url.length > WA_MAX;
+  return `<span class="btns">${long ? "" : `<a class="btn btn-wa" data-send="${esc(key)}" target="_blank" rel="noopener" href="${esc(url)}" aria-disabled="${tel===null}">${esc(label)}</a>`}
+    <button class="btn-ghost" data-copy="${esc(key)}">${long ? "Copiar mensaje (llévalo a WhatsApp)" : "Copiar"}</button></span>`;
+}
+
+/* ---------- navegación ---------- */
+const VIEWS = ["inicio","organizar","codigo","lista"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "inicio";
+  VIEWS.forEach(n => $("#v-"+n).classList.toggle("on", n === v));
+  if (v === "organizar") renderOrg();
+  if (v === "lista") renderItems();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- organizar ---------- */
+["grupo","pmin","pmax","fecha"].forEach(k => { $("#"+k).value = S[k] || ""; $("#"+k).addEventListener("input", e => { S[k] = e.target.value; save(); checkPrecio(); renderInvites(); renderDraw(); }); });
+function checkPrecio() {
+  const bad = S.pmin !== "" && S.pmax !== "" && Number(S.pmin) > Number(S.pmax);
+  $("#precioMsg").innerHTML = bad ? `<div class="msg">El mínimo es mayor que el máximo.</div>` : "";
+  return !bad;
+}
+
+function renderPeople() {
+  const opts = p => `<option value="">Cualquiera</option>` + S.personas.filter(o => o.id !== p.id && o.nombre.trim()).map(o => `<option value="${o.id}" ${p.excl===o.id?"selected":""}>${esc(o.nombre)}</option>`).join("");
+  const lock = S.sorteo ? "disabled" : "";
+  $("#people").innerHTML = S.personas.map((p,i) => `
+    <div class="person" data-id="${p.id}">
+      <div class="prow">
+        <input data-f="nombre" aria-label="Nombre ${i+1}" placeholder="Nombre" value="${esc(p.nombre)}" ${lock}>
+        <input data-f="tel" type="tel" inputmode="tel" aria-label="Móvil ${i+1}" placeholder="Móvil (612 345 678)" value="${esc(p.tel)}">
+        <button class="x" data-del aria-label="Quitar" ${lock}>✕</button>
+      </div>
+      <details ${p.excl||(p.items||[]).length||p.manual?"open":""}><summary>No le puede tocar · lista de deseos ${(p.items||[]).length?`(${p.items.length} de su app)`:""}</summary>
+        <label>No le puede tocar</label><select data-f="excl" ${lock}>${opts(p)}</select>
+        ${(p.items||[]).length ? `<label>Su lista (desde la app)</label><div class="chips">${p.items.map(it => `<span class="chip">${it.p?`<img alt="" src="${esc(it.p)}">`:""}${esc((it.d||it.u).slice(0,40))}</span>`).join("")}</div>` : ""}
+        <label>Deseos escritos a mano</label><textarea data-f="manual" placeholder="Una cosa por línea">${esc(p.manual)}</textarea>
+      </details>
+    </div>`).join("");
+}
+$("#people").addEventListener("input", e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const p = byId(e.target.closest(".person").dataset.id); p[f] = e.target.value; save();
+  if (f === "nombre" || f === "tel") { renderInvites(); renderDraw(); }
+});
+$("#people").addEventListener("change", e => { if (e.target.dataset.f === "nombre") renderPeople(); });
+$("#people").addEventListener("click", e => {
+  if (!e.target.closest("[data-del]")) return;
+  const id = e.target.closest(".person").dataset.id;
+  S.personas = S.personas.filter(p => p.id !== id); S.personas.forEach(p => { if (p.excl === id) p.excl = ""; });
+  save(); renderOrg();
+});
+$("#add").onclick = () => { S.personas.push(blank()); save(); renderPeople(); $("#people .person:last-child input").focus(); };
+
+function renderInvites() {
+  const g = S.grupo || "de la familia";
+  $("#invites").innerHTML = listos().map(p => {
+    const tel = normTel(p.tel);
+    const txt = `¡Hola ${p.nombre}! 🎁 Vamos a hacer el amigo invisible «${g}»${detalles() ? " ("+detalles()+")" : ""}.\n\nHaz aquí tu lista de deseos (puedes poner fotos y enlaces) y mándamela por WhatsApp:\n${appLink("lista")}`;
+    return `<div class="sendrow"><span>${esc(p.nombre)} ${wishesOf(p).length?'<span class="ok">· lista ✓</span>':""}</span>
+      <a class="btn btn-ghost" target="_blank" rel="noopener" href="${esc(wa(tel,txt))}" aria-disabled="${!tel}">Pedir lista</a></div>`;
+  }).join("") || `<p class="muted">Primero apunta a la familia.</p>`;
+}
+
+$("#pegaBtn").onclick = () => {
+  const box = $("#pegaMsg"); const o = dec($("#pega").value);
+  if (!o || o.t !== "L") { box.innerHTML = `<div class="msg">No encuentro el código de la lista en ese mensaje. Copia el mensaje entero.</div>`; return; }
+  const p = S.personas.find(x => norm(x.nombre) === norm(o.n));
+  if (!p) { box.innerHTML = `<div class="msg">No hay nadie apuntado como «${esc(o.n)}». Revisa cómo está escrito el nombre.</div>`; return; }
+  p.items = cleanItems(o.w); save(); $("#pega").value = ""; renderPeople(); renderInvites();
+  let html = `<div class="msg good">Lista de ${esc(p.nombre)} guardada (${p.items.length} ${p.items.length===1?"deseo":"deseos"}).</div>`;
+  if (S.sorteo) {
+    const giver = byId(Object.keys(S.sorteo).find(g => S.sorteo[g] === p.id));
+    if (giver) {
+      const txt = `🎁 Tu amigo invisible ha actualizado su lista de deseos.\n\nAbre la app y pega este mensaje para verla:\n${appLink("codigo")}\n\n${codigoPara(giver)}`;
+      html += `<p class="muted">Ya estaba hecho el sorteo. Envía la lista nueva a quien le regala (no verás quién es: va dentro del código):</p><div class="actions">${sendBtns("upd", normTel(giver.tel), txt, "Enviar la lista nueva")}</div>`;
+    }
+  }
+  box.innerHTML = html;
+};
+
+function sortear() {
+  const ids = listos().map(p => p.id);
+  const bad = (a,b) => a === b || byId(a).excl === b || byId(b).excl === a;
+  for (let t=0; t<5000; t++) {
+    const r = ids.slice();
+    for (let i=r.length-1;i>0;i--) { const j = Math.floor(Math.random()*(i+1)); [r[i],r[j]] = [r[j],r[i]]; }
+    if (ids.every((id,i) => !bad(id, r[i]))) { const m = {}; ids.forEach((id,i) => m[id] = r[i]); return m; }
+  }
+  return null;
+}
+function codigoPara(giver) {
+  const rec = byId(S.sorteo[giver.id]);
+  return enc("AIR-", {t:"R", de:giver.nombre, n:rec.nombre, w:wishesOf(rec), g:S.grupo||"", mn:S.pmin||"", mx:S.pmax||"", f:S.fecha||""});
+}
+let confirmReset = false;
+function renderDraw() {
+  const a = $("#drawArea"); const ps = listos();
+  if (!S.sorteo) {
+    const sinTel = ps.filter(p => !normTel(p.tel)).map(p => p.nombre);
+    const repes = ps.length !== new Set(ps.map(p => norm(p.nombre))).size;
+    const warn = ps.length < 3 ? "Hacen falta al menos 3 personas." : repes ? "Hay dos personas con el mismo nombre: añade un apellido o inicial." : sinTel.length ? `Falta el móvil de: ${sinTel.join(", ")}.` : !checkPrecio() ? "Revisa los precios." : "";
+    a.innerHTML = `<p class="muted">Cuando estén todos, sortea. Después ya no se pueden cambiar los nombres, pero sí añadir listas.</p>
+      ${warn ? `<div class="msg">${esc(warn)}</div>` : ""}
+      <div class="actions"><button class="btn-main" id="doDraw" ${warn?"disabled":""}>🎲 Hacer el sorteo</button></div><div id="drawMsg"></div>`;
+    $("#doDraw").onclick = () => {
+      const m = sortear();
+      if (!m) { $("#drawMsg").innerHTML = `<div class="msg">Con esas exclusiones no sale ningún reparto posible. Quita alguna.</div>`; return; }
+      S.sorteo = m; S.enviados = {}; save(); renderOrg();
+    };
+    return;
+  }
+  const g = S.grupo || "de la familia";
+  const filas = ps.filter(p => S.sorteo[p.id]).map(p => {
+    const txt = `🎁 ¡Hola ${p.nombre}! Ya está hecho el sorteo del amigo invisible «${g}»${detalles() ? " ("+detalles()+")" : ""}.\n\nPara ver a quién le haces el regalo, abre la app y pega este mensaje entero:\n${appLink("codigo")}\n\n${codigoPara(p)}\n\n🤫 No se lo enseñes a nadie.`;
+    return `<div class="sendrow"><span>${esc(p.nombre)} ${S.enviados[p.id]?'<span class="ok">· enviado ✓</span>':""}</span>${sendBtns(p.id, normTel(p.tel), txt, "Enviar por WhatsApp")}</div>`;
+  }).join("");
+  a.innerHTML = `<div class="msg good">Sorteo hecho. Tú no ves quién le toca a quién: va escondido en cada código. Envía uno a cada persona (${Object.keys(S.enviados).length} de ${ps.length}).</div>
+    <div style="margin-top:8px">${filas}</div>
+    <p class="muted">Si un mensaje lleva muchas fotos, sale «Copiar mensaje»: cópialo y pégalo tú en el chat de esa persona.</p>
+    <div class="actions"><button class="btn-ghost" id="reset">${confirmReset ? "¿Seguro? Toca otra vez para repetir" : "Repetir el sorteo"}</button></div>`;
+  a.querySelectorAll("[data-send],[data-copy]").forEach(el => el.addEventListener("click", () => { const k = el.dataset.send || el.dataset.copy; if (S.sorteo[k]) { S.enviados[k] = 1; save(); setTimeout(renderDraw, 400); } }));
+  $("#reset").onclick = () => { if (!confirmReset) { confirmReset = true; renderDraw(); return; } confirmReset = false; S.sorteo = null; S.enviados = {}; save(); renderOrg(); };
+}
+function renderOrg() { checkPrecio(); renderPeople(); renderInvites(); renderDraw(); }
+
+/* ---------- ver mi código ---------- */
+$("#abrir").onclick = () => {
+  const o = dec($("#cod").value); const m = $("#codMsg");
+  $("#env").classList.remove("open"); $("#tag").classList.remove("on");
+  if (!o || o.t !== "R") { m.innerHTML = `<div class="msg">Ese código no vale. Copia el mensaje entero, con el código que empieza por AIR-.</div>`; $("#tag").innerHTML = ""; return; }
+  m.innerHTML = "";
+  const w = cleanItems(o.w); const pr = precioTxt(o.mn, o.mx);
+  $("#tag").innerHTML = `<p class="muted" style="margin:0">${esc(o.de)}, te ha tocado regalar a</p>
+    <div class="big">${esc(o.n)}</div>
+    <div class="meta">${pr?`<span>Precio <b>${esc(pr)}</b></span>`:""}${o.f?`<span>Día <b>${esc(fmtFecha(o.f))}</b></span>`:""}${o.g?`<span>Sorteo <b>${esc(o.g)}</b></span>`:""}</div>
+    ${w.length ? `<h3 style="font-size:17px;margin-bottom:4px">Su lista de deseos</h3>${w.map(x => `
+      <div class="wish ${x.p?"":"nophoto"}">${x.p?`<img alt="Foto del deseo" src="${esc(x.p)}">`:""}
+        <div>${x.d?`<p>${esc(x.d)}</p>`:""}${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">Ver en la tienda ↗</a>`:""}</div></div>`).join("")}`
+      : `<p class="muted">Todavía no ha hecho su lista. Si la hace, te llegará un mensaje nuevo.</p>`}`;
+  requestAnimationFrame(() => { $("#env").classList.add("open"); $("#tag").classList.add("on"); });
+};
+
+/* ---------- mi lista ---------- */
+let W = {n:"", items:[{d:"",u:"",p:""}]};
+try { const d = JSON.parse(localStorage.getItem(KEY+"-wl")||"null"); if (d && Array.isArray(d.items) && d.items.length) W = d; } catch(e) {}
+$("#wName").value = W.n || "";
+const saveW = () => { try { localStorage.setItem(KEY+"-wl", JSON.stringify(W)); } catch(e) { try { localStorage.setItem(KEY+"-wl", JSON.stringify({n:W.n, items:W.items.map(x => ({...x, p:""}))})); } catch(e2) {} } };
+
+function renderItems() {
+  $("#items").innerHTML = W.items.map((it,i) => `
+    <div class="item" data-i="${i}">
+      <div class="item-h"><b>Deseo ${i+1}</b>${W.items.length>1?`<button class="x" data-rm aria-label="Quitar deseo ${i+1}">✕</button>`:""}</div>
+      <label for="d${i}">Qué es</label><textarea id="d${i}" data-f="d" placeholder="Ej.: Zapatillas de correr, talla 42, mejor en azul">${esc(it.d)}</textarea>
+      <label for="u${i}">Enlace <span class="muted">opcional</span></label><input id="u${i}" data-f="u" type="url" inputmode="url" placeholder="https://..." value="${esc(it.u)}">
+      <div class="photo">${it.p?`<img alt="Foto del deseo ${i+1}" src="${esc(it.p)}">`:""}
+        <label class="btn btn-ghost" for="f${i}">${it.p?"Cambiar foto":"📷 Añadir foto"}</label><input id="f${i}" type="file" accept="image/*" data-file>
+        ${it.p?`<button class="btn-ghost" data-nophoto>Quitar foto</button>`:""}</div>
+    </div>`).join("");
+  $("#addItem").disabled = W.items.length >= MAX_ITEMS;
+  updWL();
+}
+$("#items").addEventListener("input", e => {
+  const f = e.target.dataset.f; if (!f) return;
+  W.items[e.target.closest(".item").dataset.i][f] = e.target.value; saveW(); updWL();
+});
+$("#items").addEventListener("click", e => {
+  const card = e.target.closest(".item"); if (!card) return; const i = +card.dataset.i;
+  if (e.target.closest("[data-rm]")) { W.items.splice(i,1); saveW(); renderItems(); }
+  if (e.target.closest("[data-nophoto]")) { W.items[i].p = ""; saveW(); renderItems(); }
+});
+$("#items").addEventListener("change", e => {
+  if (!e.target.matches("[data-file]")) return;
+  const file = e.target.files[0]; if (!file) return; const i = +e.target.closest(".item").dataset.i;
+  const img = new Image(); const url = URL.createObjectURL(file);
+  img.onload = () => {
+    const s = 120, r = Math.min(1, s / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width*r); c.height = Math.round(img.height*r);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    W.items[i].p = c.toDataURL("image/jpeg", 0.6); URL.revokeObjectURL(url); saveW(); renderItems();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $("#wHint").textContent = "No se pudo leer esa foto. Prueba con otra."; };
+  img.src = url;
+});
+$("#addItem").onclick = () => { if (W.items.length < MAX_ITEMS) { W.items.push({d:"",u:"",p:""}); saveW(); renderItems(); $(`#d${W.items.length-1}`).focus(); } };
+$("#wName").addEventListener("input", e => { W.n = e.target.value; saveW(); updWL(); });
+
+function wlText() {
+  const n = W.n.trim(); const items = W.items.map(x => ({d:x.d.trim(), u:x.u.trim(), p:x.p})).filter(x => x.d || x.u || x.p);
+  if (!n || !items.length) return "";
+  const lines = items.map(x => "• " + (x.d || "(foto)") + (x.u ? "\n  " + x.u : ""));
+  return `🎁 Lista de deseos de ${n}\n${lines.join("\n")}\n\nCódigo para la app (pégalo entero):\n${enc("AIL-", {t:"L", n, w:items.map(x => ({d:x.d, u:safeUrl(x.u), p:x.p}))})}`;
+}
+function updWL() {
+  const t = wlText(); const a = $("#wSend"); const url = t ? wa("", t) : "";
+  const long = url.length > WA_MAX;
+  a.setAttribute("aria-disabled", String(!t || long)); if (t && !long) a.href = url; else a.removeAttribute("href");
+  $("#wHint").textContent = long ? "Con tantas fotos el mensaje es largo: toca «Copiar mensaje» y pégalo en el chat de quien organiza." : "Al tocar «Enviar», WhatsApp te deja elegir el chat de quien organiza.";
+  $("#wPrev").hidden = !t; $("#wPrev").textContent = t.length > 900 ? t.slice(0,900) + "…" : t;
+}
+$("#wCopy").onclick = async () => {
+  const t = wlText(); if (!t) return;
+  try { await navigator.clipboard.writeText(t); $("#wCopy").textContent = "Copiado ✓"; } catch(e) { $("#wCopy").textContent = "No se pudo copiar"; }
+  setTimeout(() => $("#wCopy").textContent = "Copiar mensaje", 2500);
+};
+route();
+}
+</script>
+</body>
+</html>
